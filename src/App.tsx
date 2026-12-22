@@ -32,6 +32,7 @@ import StudentFormPage from "./features/students/pages/StudentFormPage";
 import CourierPartnersPage from "./features/courier-partners/pages/CourierPartnersPage";
 import CourierPartnerFormPage from "./features/courier-partners/pages/CourierPartnerFormPage";
 import StudentPortal from "./features/student-portal/StudentPortal";
+import StudentOnboardingPage from "./features/student-portal/pages/StudentOnboardingPage";
 import ReturnsIssuesPage from "./features/returns-issues/pages/ReturnsIssuesPage";
 import AssignmentsDashboard from "./features/assignments/pages/AssignmentsDashboard";
 import AssignmentEditor from "./features/assignments/pages/AssignmentEditor";
@@ -363,6 +364,14 @@ function App() {
             }
           />
           <Route
+            path="students/:id"
+            element={
+              <AccessRoute anyOf={["student:read", "student:manage"]}>
+                <StudentFormPage />
+              </AccessRoute>
+            }
+          />
+          <Route
             path="students/:id/edit"
             element={
               <AccessRoute anyOf={["student:manage"]}>
@@ -658,7 +667,7 @@ function App() {
             }
           />
           <Route index element={<Navigate to="home" replace />} />
-          <Route path="*" element={<Navigate to="home" replace />} />
+          <Route path="*" element={<Navigate to="/partner/home" replace />} />
         </Route>
 
         {/* Redirect Root to Login */}
@@ -668,6 +677,8 @@ function App() {
         <Route path="/f/:id" element={<PublicFormPage />} />
 
         {/* ── Student Portal ─────────────────────────────────────────────── */}
+        <Route path="/student/accept-invite" element={<StudentOnboardingPage />} />
+        <Route path="/student/onboarding" element={<StudentOnboardingPage />} />
         <Route path="/student/*" element={<StudentPortal />} />
       </Routes>
     </Router>

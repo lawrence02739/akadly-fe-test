@@ -72,14 +72,14 @@ export default function MyOrdersPage() {
         <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600">
           Failed to load orders. Please try again.
         </div>
-      ) : data?.items.length === 0 ? (
+      ) : !data?.items?.length ? (
         <div className="flex flex-col items-center gap-3 py-16 text-slate-400">
           <Package className="h-12 w-12 opacity-30" />
           <p>No orders found</p>
         </div>
       ) : (
         <div className="space-y-3">
-          {data?.items.map((order: StudentOrder) => (
+          {data?.items?.map((order: StudentOrder) => (
             <div
               key={order.id}
               className="cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md"

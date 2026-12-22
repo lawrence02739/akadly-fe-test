@@ -65,12 +65,24 @@ export const AccessControlsSection: React.FC<AccessControlsSectionProps> = ({
         </div>
       </div>
 
-      {/* Meeting URL */}
+      {/* Google Meet link */}
       <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
-          <Video className="w-3.5 h-3.5 text-slate-400" />
-          <span>Meeting Link (Google Meet / Zoom)</span>
-        </label>
+        <div className="mb-1 flex items-center justify-between">
+          <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+            <Video className="w-3.5 h-3.5 text-slate-400" />
+            <span>
+              Google Meet link <span className="text-rose-500">*</span>
+            </span>
+          </label>
+          <a
+            href="https://meet.google.com/new"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] font-medium text-indigo-600 hover:underline"
+          >
+            Open Google Meet
+          </a>
+        </div>
         <input
           type="url"
           value={meetingUrl}
@@ -78,6 +90,14 @@ export const AccessControlsSection: React.FC<AccessControlsSectionProps> = ({
           placeholder="https://meet.google.com/abc-defg-hij"
           className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
         />
+        {meetingUrl.trim().length > 0 &&
+          !/^https:\/\/meet\.google\.com\/[a-zA-Z]{3}-[a-zA-Z]{4}-[a-zA-Z]{3}$/.test(
+            meetingUrl.trim(),
+          ) && (
+            <p className="mt-1 text-[11px] text-rose-600">
+              Enter a valid Google Meet link (https://meet.google.com/xxx-xxxx-xxx)
+            </p>
+          )}
       </div>
 
       {/* Reminder Presets */}
