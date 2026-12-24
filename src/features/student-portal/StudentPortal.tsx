@@ -35,6 +35,12 @@ import MyIssuesPage from "./pages/MyIssuesPage";
 import MyBatchUpdatesPage from "./pages/MyBatchUpdatesPage";
 import { AnnouncementsFeed } from "./pages/AnnouncementsFeed";
 import { StudentQAPage } from "./pages/StudentQAPage";
+import { MyCoursesPage } from "./courses/pages/MyCoursesPage";
+import { CourseDetailsPage } from "./courses/pages/CourseDetailsPage";
+import { CoursePlayerPage } from "./courses/pages/CoursePlayerPage";
+import { AttemptPage } from "./courses/pages/AttemptPage";
+import { ResultPage } from "./courses/pages/ResultPage";
+import { ReviewPage } from "./courses/pages/ReviewPage";
 import { MessageSquare } from "lucide-react";
 
 const studentQueryClient = new QueryClient();
@@ -443,6 +449,7 @@ function StudentDashboard({ children }: { children?: React.ReactNode }) {
             </p>
 
             <SidebarLink to="/student/dashboard" icon={BookOpen} label="Dashboard" exact />
+            <SidebarLink to="/student/courses" icon={GraduationCap} label="My Courses" />
             <SidebarLink to="/student/cohorts" icon={BookOpen} label="My cohorts" />
             <SidebarLink to="/student/live" icon={Video} label="Live Classes" />
             <SidebarLink to="/student/announcements" icon={BookOpen} label="Announcements" />
@@ -640,6 +647,12 @@ export default function StudentPortal() {
             }
           />
           <Route path="cohorts" element={<StudentProtectedRoute><StudentDashboard><MyBatchUpdatesPage /></StudentDashboard></StudentProtectedRoute>} />
+          <Route path="courses" element={<StudentProtectedRoute><StudentDashboard><MyCoursesPage /></StudentDashboard></StudentProtectedRoute>} />
+          <Route path="courses/:courseId" element={<StudentProtectedRoute><StudentDashboard><CourseDetailsPage /></StudentDashboard></StudentProtectedRoute>} />
+          <Route path="courses/:courseId/learn/:nodeId" element={<StudentProtectedRoute><StudentDashboard><CoursePlayerPage /></StudentDashboard></StudentProtectedRoute>} />
+          <Route path="courses/:courseId/attempts/:attemptId" element={<StudentProtectedRoute><StudentDashboard><AttemptPage /></StudentDashboard></StudentProtectedRoute>} />
+          <Route path="courses/:courseId/attempts/:attemptId/result" element={<StudentProtectedRoute><StudentDashboard><ResultPage /></StudentDashboard></StudentProtectedRoute>} />
+          <Route path="courses/:courseId/attempts/:attemptId/review" element={<StudentProtectedRoute><StudentDashboard><ReviewPage /></StudentDashboard></StudentProtectedRoute>} />
           <Route
             path="live"
             element={

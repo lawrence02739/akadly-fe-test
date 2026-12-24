@@ -21,6 +21,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/student/dashboard', label: 'Dashboard', icon: Home },
+  { to: '/student/courses', label: 'My Courses', icon: GraduationCap },
   { to: '/student/cohorts', label: 'Cohorts', icon: BookOpen },
   { to: '/student/live', label: 'Live', icon: Video },
   { to: '/student/announcements', label: 'Announcements', icon: Bell },
