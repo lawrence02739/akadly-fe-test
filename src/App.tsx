@@ -13,6 +13,7 @@ import CourseEditor from "./features/courses/pages/CourseEditor";
 import CourseStructureBuilder from "./features/courses/pages/CourseStructureBuilder";
 import LiveClassActivities from "./features/live-classes/pages/LiveClassActivities";
 import CreateLiveClass from "./features/live-classes/pages/CreateLiveClass";
+import { PartnerLiveRoomPage } from "./features/live-classes/pages/PartnerLiveRoomPage";
 import QuizStudioPage from "./features/quizzes/pages/QuizStudioPage";
 import TestStudioPage from "./features/tests/TestStudioPage";
 import { TestDetailsPage } from "./features/tests/pages/TestDetailsPage";
@@ -247,6 +248,14 @@ function App() {
             element={
               <AccessRoute anyOf={["live_class:manage"]}>
                 <CreateLiveClass />
+              </AccessRoute>
+            }
+          />
+          <Route
+            path="live-classes/:id/room"
+            element={
+              <AccessRoute anyOf={["live_class:manage"]}>
+                <PartnerLiveRoomPage />
               </AccessRoute>
             }
           />

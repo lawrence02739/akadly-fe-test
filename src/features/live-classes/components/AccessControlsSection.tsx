@@ -33,8 +33,8 @@ export const AccessControlsSection: React.FC<AccessControlsSectionProps> = ({
   onReminderOffsetsChange,
   studentPermissions,
   onPermissionsChange,
-  meetingUrl = '',
-  onMeetingUrlChange,
+  meetingUrl: _meetingUrl = '',
+  onMeetingUrlChange: _onMeetingUrlChange,
 }) => {
   const currentPresetValue = reminderOffsets.join(',');
 
@@ -65,39 +65,19 @@ export const AccessControlsSection: React.FC<AccessControlsSectionProps> = ({
         </div>
       </div>
 
-      {/* Google Meet link */}
-      <div>
-        <div className="mb-1 flex items-center justify-between">
-          <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-            <Video className="w-3.5 h-3.5 text-slate-400" />
-            <span>
-              Google Meet link <span className="text-rose-500">*</span>
-            </span>
-          </label>
-          <a
-            href="https://meet.google.com/new"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[11px] font-medium text-indigo-600 hover:underline"
-          >
-            Open Google Meet
-          </a>
-        </div>
-        <input
-          type="url"
-          value={meetingUrl}
-          onChange={(e) => onMeetingUrlChange(e.target.value)}
-          placeholder="https://meet.google.com/abc-defg-hij"
-          className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
-        />
-        {meetingUrl.trim().length > 0 &&
-          !/^https:\/\/meet\.google\.com\/[a-zA-Z]{3}-[a-zA-Z]{4}-[a-zA-Z]{3}$/.test(
-            meetingUrl.trim(),
-          ) && (
-            <p className="mt-1 text-[11px] text-rose-600">
-              Enter a valid Google Meet link (https://meet.google.com/xxx-xxxx-xxx)
+      {/* Zoom Meeting (Auto-created) */}
+      <div className="rounded-lg border border-indigo-100 bg-indigo-50/60 px-3 py-2.5 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Video className="w-4 h-4 text-indigo-600" />
+          <div>
+            <p className="text-xs font-semibold text-slate-800">
+              Zoom Meeting (Auto-created)
             </p>
-          )}
+            <p className="text-[11px] text-slate-500">
+              A Zoom meeting &amp; student join links will be generated automatically.
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Reminder Presets */}

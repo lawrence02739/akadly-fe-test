@@ -28,6 +28,8 @@ import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { StudentLayout } from "./layout/StudentLayout";
 import { LiveLearningPage } from "./live/LiveLearningPage";
+import { StudentLiveRoomPage } from "./live/StudentLiveRoomPage";
+import { StudentRecordingsPage } from "./live/StudentRecordingsPage";
 import { useRazorpay } from "../payments/hooks/useRazorpay";
 import MyOrdersPage from "./pages/MyOrdersPage";
 import RaiseIssuePage from "./pages/RaiseIssuePage";
@@ -659,6 +661,26 @@ export default function StudentPortal() {
               <StudentProtectedRoute>
                 <StudentLayout>
                   <LiveLearningPage />
+                </StudentLayout>
+              </StudentProtectedRoute>
+            }
+          />
+          <Route
+            path="live/:id/room"
+            element={
+              <StudentProtectedRoute>
+                <StudentLayout>
+                  <StudentLiveRoomPage />
+                </StudentLayout>
+              </StudentProtectedRoute>
+            }
+          />
+          <Route
+            path="recordings"
+            element={
+              <StudentProtectedRoute>
+                <StudentLayout>
+                  <StudentRecordingsPage />
                 </StudentLayout>
               </StudentProtectedRoute>
             }

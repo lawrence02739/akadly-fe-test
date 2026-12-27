@@ -1,10 +1,9 @@
 import { useCallback, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import toast from 'react-hot-toast';
 import type { CalendarView } from './types';
 import {
   studentLiveKeys,
-  useJoinLiveClass,
   useStudentAttendanceSummary,
   useStudentCalendar,
   useStudentLiveNow,
@@ -21,6 +20,7 @@ import { AttendanceStatus } from './components/AttendanceStatus';
 import { LiveNowCard } from './components/LiveNowCard';
 
 export function LiveLearningPage() {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
   const [selectedDate, setSelectedDate] = useState<string>(() =>
@@ -36,7 +36,6 @@ export function LiveLearningPage() {
 
   const toggleDailyReminder = useToggleDailyReminder();
   const toggleClassReminder = useToggleClassReminder();
-  const joinLiveClass = useJoinLiveClass();
 
   const handleNavigate = (direction: -1 | 1) => {
     const [y, m, d] = selectedDate.split('-').map(Number);
@@ -51,27 +50,8 @@ export function LiveLearningPage() {
     setSelectedDate(next.toISOString().slice(0, 10));
   };
 
-  const handleJoin = async (id: string) => {
-    const tab = window.open('about:blank', '_blank');
-    if (tab) {
-      tab.opener = null;
-    }
-    try {
-      const { meetingUrl } = await joinLiveClass.mutateAsync(id);
-      if (tab) {
-        tab.location.href = meetingUrl;
-      } else {
-        window.open(meetingUrl, '_blank', 'noopener,noreferrer');
-      }
-    } catch (err: unknown) {
-      if (tab) {
-        tab.close();
-      }
-      const message =
-        (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? 'Unable to join this class right now';
-      toast.error(message);
-    }
+  const handleJoin = (id: string) => {
+    navigate(`/student/live/${id}/room`);
   };
 
   const handleCountdownZero = useCallback(() => {

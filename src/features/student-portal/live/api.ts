@@ -1,10 +1,13 @@
 import { studentApi } from '../api/student-api.client';
 import type {
   CalendarView,
+  RecordingPlaybackResponse,
+  StudentAttendanceHistoryResponse,
   StudentAttendanceSummary,
   StudentCalendarResponse,
   StudentLiveClassItem,
   StudentLivePreferences,
+  StudentRecordingsResponse,
   StudentUpcomingResponse,
 } from './types';
 
@@ -80,4 +83,34 @@ export async function removeStudentClassReminder(
     `/student/live-classes/${id}/reminder`,
   );
   return unwrap<{ reminderSet: boolean }>(res);
+}
+
+export async function fetchStudentRecordings(params: {
+  page?: number;
+  limit?: number;
+  courseId?: string;
+}): Promise<StudentRecordingsResponse> {
+  const res = await studentApi.get('/student/live-classes/recordings', {
+    params,
+  });
+  return unwrap<StudentRecordingsResponse>(res);
+}
+
+export async function fetchRecordingPlayback(
+  recordingId: string,
+): Promise<RecordingPlaybackResponse> {
+  const res = await studentApi.get(
+    `/student/live-classes/recordings/${recordingId}/playback`,
+  );
+  return unwrap<RecordingPlaybackResponse>(res);
+}
+
+export async function fetchStudentAttendanceHistory(params: {
+  page?: number;
+  limit?: number;
+}): Promise<StudentAttendanceHistoryResponse> {
+  const res = await studentApi.get('/student/live-classes/attendance', {
+    params,
+  });
+  return unwrap<StudentAttendanceHistoryResponse>(res);
 }
