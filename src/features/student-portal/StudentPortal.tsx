@@ -12,12 +12,24 @@
  *   /student                  → redirects to /student/login
  */
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Routes, Route, Navigate, useNavigate, Link, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import axios from "axios";
-import { GraduationCap, BookOpen, LogOut, Eye, EyeOff, Loader2, Package, AlertCircle } from "lucide-react";
+import { GraduationCap, BookOpen, LogOut, Eye, EyeOff, Loader2, Package, AlertCircle, Video } from "lucide-react";
 import toast from "react-hot-toast";
+import { studentApi } from "./api/student-api.client";
+import {
+  StudentAuthProvider,
+  StudentProtectedRoute,
+  useStudentAuth,
+} from "./auth/StudentAuthContext";
+import { LoginPage } from "./pages/LoginPage";
+import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
+import { ResetPasswordPage } from "./pages/ResetPasswordPage";
+import { StudentLayout } from "./layout/StudentLayout";
+import { LiveLearningPage } from "./live/LiveLearningPage";
+import { StudentLiveRoomPage } from "./live/StudentLiveRoomPage";
+import { StudentRecordingsPage } from "./live/StudentRecordingsPage";
 import { useRazorpay } from "../payments/hooks/useRazorpay";
 import MyOrdersPage from "./pages/MyOrdersPage";
 import RaiseIssuePage from "./pages/RaiseIssuePage";
@@ -25,92 +37,21 @@ import MyIssuesPage from "./pages/MyIssuesPage";
 import MyBatchUpdatesPage from "./pages/MyBatchUpdatesPage";
 import { AnnouncementsFeed } from "./pages/AnnouncementsFeed";
 import { StudentQAPage } from "./pages/StudentQAPage";
+import { MyCoursesPage } from "./courses/pages/MyCoursesPage";
+import { CourseDetailsPage } from "./courses/pages/CourseDetailsPage";
+import { CoursePlayerPage } from "./courses/pages/CoursePlayerPage";
+import { AttemptPage } from "./courses/pages/AttemptPage";
+import { ResultPage } from "./courses/pages/ResultPage";
+import { ReviewPage } from "./courses/pages/ReviewPage";
 import { MessageSquare } from "lucide-react";
 
 const studentQueryClient = new QueryClient();
 
-const STUDENT_API_BASE = (import.meta as any).env?.VITE_API_BASE_URL ?? "http://localhost:3000/api";
-
-const studentApi = axios.create({
-  baseURL: STUDENT_API_BASE,
-  withCredentials: true,
-  headers: { "Content-Type": "application/json" },
-});
-
-// ── Student Auth Context ──────────────────────────────────────────────────────
-
-interface StudentUser {
-  id: string;
-  name?: string;
-  email: string;
-  studentCode?: string;
-  courseTitle?: string;
-  planName?: string;
-}
-
-interface StudentAuthCtx {
-  student: StudentUser | null;
-  isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
-}
-
-const StudentAuthContext = createContext<StudentAuthCtx | null>(null);
-
-export function useStudentAuth() {
-  const ctx = useContext(StudentAuthContext);
-  if (!ctx) throw new Error("useStudentAuth must be inside StudentAuthProvider");
-  return ctx;
-}
-
-function StudentAuthProvider({ children }: { children: React.ReactNode }) {
-  const [student, setStudent] = useState<StudentUser | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const STORAGE_KEY = "student_user";
-
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try { setStudent(JSON.parse(stored)); } catch { /* ignore */ }
-    }
-    setIsLoading(false);
-  }, []);
-
-  const login = async (email: string, password: string) => {
-    const { data } = await studentApi.post("/student/auth/login", { email, passwordRaw: password });
-    const user: StudentUser = data.data?.user ?? data.user;
-    setStudent(user);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-  };
-
-  const logout = async () => {
-    try { await studentApi.post("/student/auth/logout"); } catch { /* ignore */ }
-    setStudent(null);
-    localStorage.removeItem(STORAGE_KEY);
-  };
-
-  return (
-    <StudentAuthContext.Provider value={{ student, isLoading, login, logout }}>
-      {children}
-    </StudentAuthContext.Provider>
-  );
-}
-
-function StudentProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { student, isLoading } = useStudentAuth();
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
-      </div>
-    );
-  }
-  return student ? <>{children}</> : <Navigate to="/student/login" replace />;
-}
+export { useStudentAuth };
 
 // ── Login Page ────────────────────────────────────────────────────────────────
 
-function StudentLoginPage() {
+export function StudentLoginPage() {
   const { login, student } = useStudentAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -229,7 +170,7 @@ function StudentLoginPage() {
 
 // ── Reset Password Page ───────────────────────────────────────────────────────
 
-function StudentResetPasswordPage() {
+export function StudentResetPasswordPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const token = new URLSearchParams(location.search).get("token") ?? "";
@@ -510,7 +451,9 @@ function StudentDashboard({ children }: { children?: React.ReactNode }) {
             </p>
 
             <SidebarLink to="/student/dashboard" icon={BookOpen} label="Dashboard" exact />
+            <SidebarLink to="/student/courses" icon={GraduationCap} label="My Courses" />
             <SidebarLink to="/student/cohorts" icon={BookOpen} label="My cohorts" />
+            <SidebarLink to="/student/live" icon={Video} label="Live Classes" />
             <SidebarLink to="/student/announcements" icon={BookOpen} label="Announcements" />
             <SidebarLink to="/student/qa" icon={MessageSquare} label="Course Q&A" />
             <SidebarLink to="/student/orders" icon={Package} label="My Orders" />
@@ -694,8 +637,9 @@ export default function StudentPortal() {
     <QueryClientProvider client={studentQueryClient}>
       <StudentAuthProvider>
         <Routes>
-          <Route path="login" element={<StudentLoginPage />} />
-          <Route path="reset-password" element={<StudentResetPasswordPage />} />
+          <Route path="login" element={<LoginPage />} />
+          <Route path="forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="reset-password" element={<ResetPasswordPage />} />
           <Route
             path="dashboard"
             element={
@@ -705,6 +649,42 @@ export default function StudentPortal() {
             }
           />
           <Route path="cohorts" element={<StudentProtectedRoute><StudentDashboard><MyBatchUpdatesPage /></StudentDashboard></StudentProtectedRoute>} />
+          <Route path="courses" element={<StudentProtectedRoute><StudentDashboard><MyCoursesPage /></StudentDashboard></StudentProtectedRoute>} />
+          <Route path="courses/:courseId" element={<StudentProtectedRoute><StudentDashboard><CourseDetailsPage /></StudentDashboard></StudentProtectedRoute>} />
+          <Route path="courses/:courseId/learn/:nodeId" element={<StudentProtectedRoute><StudentDashboard><CoursePlayerPage /></StudentDashboard></StudentProtectedRoute>} />
+          <Route path="courses/:courseId/attempts/:attemptId" element={<StudentProtectedRoute><StudentDashboard><AttemptPage /></StudentDashboard></StudentProtectedRoute>} />
+          <Route path="courses/:courseId/attempts/:attemptId/result" element={<StudentProtectedRoute><StudentDashboard><ResultPage /></StudentDashboard></StudentProtectedRoute>} />
+          <Route path="courses/:courseId/attempts/:attemptId/review" element={<StudentProtectedRoute><StudentDashboard><ReviewPage /></StudentDashboard></StudentProtectedRoute>} />
+          <Route
+            path="live"
+            element={
+              <StudentProtectedRoute>
+                <StudentLayout>
+                  <LiveLearningPage />
+                </StudentLayout>
+              </StudentProtectedRoute>
+            }
+          />
+          <Route
+            path="live/:id/room"
+            element={
+              <StudentProtectedRoute>
+                <StudentLayout>
+                  <StudentLiveRoomPage />
+                </StudentLayout>
+              </StudentProtectedRoute>
+            }
+          />
+          <Route
+            path="recordings"
+            element={
+              <StudentProtectedRoute>
+                <StudentLayout>
+                  <StudentRecordingsPage />
+                </StudentLayout>
+              </StudentProtectedRoute>
+            }
+          />
           {/* New: Orders */}
           <Route
             path="orders"

@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { updateCourse } from '../api/courses.api';
 import toast from 'react-hot-toast';
 import {
   ArrowLeft, Video, FileText, Headphones, File, Type, Heading,
@@ -249,7 +250,16 @@ export default function CourseStructureBuilder() {
             </label>
           </div>
           <button 
-            onClick={() => toast.success('Course successfully published!', { icon: '🎉' })}
+            onClick={async () => {
+              if (!courseId) return;
+              try {
+                await updateCourse(courseId, { status: 'PUBLISHED' });
+                toast.success('Course successfully published!', { icon: '🎉' });
+                window.location.reload();
+              } catch {
+                toast.error('Failed to publish course');
+              }
+            }}
             className="flex items-center gap-2 px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-semibold transition-colors"
           >
             <Share className="w-4 h-4" /> Publish Course

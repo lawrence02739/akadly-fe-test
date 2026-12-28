@@ -33,8 +33,8 @@ export const AccessControlsSection: React.FC<AccessControlsSectionProps> = ({
   onReminderOffsetsChange,
   studentPermissions,
   onPermissionsChange,
-  meetingUrl = '',
-  onMeetingUrlChange,
+  meetingUrl: _meetingUrl = '',
+  onMeetingUrlChange: _onMeetingUrlChange,
 }) => {
   const currentPresetValue = reminderOffsets.join(',');
 
@@ -65,19 +65,19 @@ export const AccessControlsSection: React.FC<AccessControlsSectionProps> = ({
         </div>
       </div>
 
-      {/* Meeting URL */}
-      <div>
-        <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
-          <Video className="w-3.5 h-3.5 text-slate-400" />
-          <span>Meeting Link (Google Meet / Zoom)</span>
-        </label>
-        <input
-          type="url"
-          value={meetingUrl}
-          onChange={(e) => onMeetingUrlChange(e.target.value)}
-          placeholder="https://meet.google.com/abc-defg-hij"
-          className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
-        />
+      {/* Zoom Meeting (Auto-created) */}
+      <div className="rounded-lg border border-indigo-100 bg-indigo-50/60 px-3 py-2.5 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Video className="w-4 h-4 text-indigo-600" />
+          <div>
+            <p className="text-xs font-semibold text-slate-800">
+              Zoom Meeting (Auto-created)
+            </p>
+            <p className="text-[11px] text-slate-500">
+              A Zoom meeting &amp; student join links will be generated automatically.
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Reminder Presets */}

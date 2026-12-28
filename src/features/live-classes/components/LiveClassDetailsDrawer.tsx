@@ -11,6 +11,7 @@ import {
   ExternalLink,
   Shield,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import type { LiveClassDetails } from '../types';
 import { StatusBadge } from './StatusBadge';
 import { formatDateFull, formatTimeRange } from '../utils/calendar.utils';
@@ -32,6 +33,7 @@ export const LiveClassDetailsDrawer: React.FC<LiveClassDetailsDrawerProps> = ({
   onCancel,
   onDelete,
 }) => {
+  const navigate = useNavigate();
   const [copiedUrl, setCopiedUrl] = useState(false);
 
   if (!isOpen || !liveClass) return null;
@@ -252,16 +254,29 @@ export const LiveClassDetailsDrawer: React.FC<LiveClassDetailsDrawerProps> = ({
             )}
           </div>
 
-          {onEdit && (
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => onEdit(liveClass)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors cursor-pointer"
+              onClick={() => {
+                onClose();
+                navigate(`/partner/live-classes/${liveClass.id}/room`);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors cursor-pointer"
             >
-              <Edit2 className="w-4 h-4" />
-              <span>Edit class</span>
+              <ExternalLink className="w-4 h-4" />
+              <span>Start as Host</span>
             </button>
-          )}
+            {onEdit && (
+              <button
+                type="button"
+                onClick={() => onEdit(liveClass)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors cursor-pointer"
+              >
+                <Edit2 className="w-4 h-4" />
+                <span>Edit class</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
