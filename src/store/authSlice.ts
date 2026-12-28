@@ -7,9 +7,13 @@ export interface AuthUser {
   isOwner?: boolean;
   roles?: string[];
   permissions?: string[];
-  paymentStatus?: "due" | "paid" | "unpaid";
+  paymentStatus?: 'not_required' | 'pending' | 'paid' | 'failed' | 'overdue' | 'refunded';
   dueDate?: string | null;
   isReadOnly?: boolean;
+  onboarding?: {
+    status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
+    currentStep: 'ACCOUNT_PLAN' | 'BRANDING' | 'CHECKOUT' | 'LAUNCH';
+  };
 }
 
 interface AuthState {

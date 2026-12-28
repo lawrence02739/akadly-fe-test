@@ -33,8 +33,6 @@ import ForgotPassword from "./features/auth/pages/ForgotPassword";
 import ResetPassword from "./features/auth/pages/ResetPassword";
 import AuthCallback from "./features/auth/pages/AuthCallback";
 import WorkspacePage from "./shared/pages/WorkspacePage";
-import TeamAccessPage from "./features/team/pages/TeamAccessPage";
-import AcceptInvitation from "./features/team/pages/AcceptInvitation";
 import PaymentsPage from "./features/payments/pages/PaymentsPage";
 import ReportsPage from "./features/reports/pages/ReportsPage";
 import TicketsListPage from "./features/tickets/pages/TicketsListPage";
@@ -103,7 +101,7 @@ function PortalRoutes() {
 
   return (
     <Routes>
-      {/* ── ADMIN PORTAL ─────────────────────────────────────────────── */}
+      {/* â”€â”€ ADMIN PORTAL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {isAdmin && (
         <>
           <Route
@@ -158,7 +156,7 @@ function PortalRoutes() {
         </>
       )}
 
-      {/* ── TENANT PORTAL (partner + student) ───────────────────────── */}
+      {/* â”€â”€ TENANT PORTAL (partner + student) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {isTenant && (
         <>
           {/* Public tenant routes */}
@@ -166,7 +164,6 @@ function PortalRoutes() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
-          <Route path="/accept-invite" element={<AcceptInvitation />} />
           <Route path="/f/:id" element={<PublicFormPage />} />
 
           {/* Partner protected routes */}
@@ -327,14 +324,6 @@ function PortalRoutes() {
                 </AccessRoute>
               }
             />
-            <Route
-              path="users"
-              element={
-                <AccessRoute anyOf={["member:read"]}>
-                  <TeamAccessPage />
-                </AccessRoute>
-              }
-            />
             <Route path="subscriptions" element={<PlansPage />} />
             <Route path="payments" element={<PaymentsPage />} />
             <Route path="tickets" element={<TicketsListPage />} />
@@ -453,7 +442,7 @@ function PortalRoutes() {
         </>
       )}
 
-      {/* ── ROOT PORTAL (same as tenant — dev / main-site entry) ─────── */}
+      {/* â”€â”€ ROOT PORTAL (same as tenant â€” dev / main-site entry) â”€â”€â”€â”€â”€â”€â”€ */}
       {isRoot && (
         <>
           <Route path="/signup" element={<Signup />} />
@@ -462,7 +451,6 @@ function PortalRoutes() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
-          <Route path="/accept-invite" element={<AcceptInvitation />} />
           <Route path="/f/:id" element={<PublicFormPage />} />
           <Route path="/student/*" element={<StudentPortal />} />
           {/* Admin is also reachable from root in dev */}
@@ -530,7 +518,6 @@ function PortalRoutes() {
             <Route path="courier-partners/new" element={<AccessRoute anyOf={["courier:manage"]}><CourierPartnerFormPage /></AccessRoute>} />
             <Route path="courier-partners/:id/edit" element={<AccessRoute anyOf={["courier:manage"]}><CourierPartnerFormPage /></AccessRoute>} />
             <Route path="returns-issues" element={<AccessRoute anyOf={["return:read", "return:manage"]}><ReturnsIssuesPage /></AccessRoute>} />
-            <Route path="users" element={<AccessRoute anyOf={["member:read"]}><TeamAccessPage /></AccessRoute>} />
             <Route path="subscriptions" element={<PlansPage />} />
             <Route path="payments" element={<PaymentsPage />} />
             <Route path="tickets" element={<TicketsListPage />} />

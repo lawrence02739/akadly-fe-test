@@ -1,3 +1,8 @@
+export interface CoursePersonRef {
+  id: string;
+  name: string;
+}
+
 export type CourseNodeType =
   | 'MODULE'
   | 'VIDEO'
@@ -12,7 +17,8 @@ export type CourseNodeType =
   | 'CODING'
   | 'ASSIGNMENT'
   | 'FORM'
-  | 'LIVE_CLASS';
+  | 'LIVE_CLASS'
+  | 'QUESTION';
 
 export interface CourseNode {
   id: string;

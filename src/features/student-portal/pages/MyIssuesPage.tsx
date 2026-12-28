@@ -45,7 +45,7 @@ export default function MyIssuesPage() {
         <div className="flex h-40 items-center justify-center">
           <RefreshCw className="h-6 w-6 animate-spin text-slate-300" />
         </div>
-      ) : data?.items.length === 0 ? (
+      ) : !data?.items?.length ? (
         <div className="flex flex-col items-center gap-3 py-16 text-slate-400">
           <Package className="h-12 w-12 opacity-30" />
           <p>No issues raised yet</p>

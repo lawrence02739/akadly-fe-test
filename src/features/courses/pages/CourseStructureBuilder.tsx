@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { updateCourse } from '../api/courses.api';
 import toast from 'react-hot-toast';
 import {
   ArrowLeft, Video, FileText, Headphones, File, Type, Heading,
@@ -31,13 +32,15 @@ const TYPE_ICONS: Record<string, any> = {
   VIDEO: Video, AUDIO: Headphones, PDF: FileText, FILE: File,
   TEXT: Type, HEADING: Heading, LINK: LinkIcon, QUIZ: HelpCircle,
   TEST: TestTube, CODING: Code, ASSIGNMENT: CheckSquare,
-  FORM: ListOrdered, LIVE_CLASS: MonitorPlay,
+  FORM: ListOrdered, LIVE_CLASS: MonitorPlay, QUESTION: HelpCircle,
 };
 const TYPE_COLORS: Record<string, string> = {
   VIDEO: 'bg-blue-50 text-blue-600', AUDIO: 'bg-purple-50 text-purple-600',
   PDF: 'bg-red-50 text-red-600', FILE: 'bg-slate-100 text-slate-600',
   TEXT: 'bg-emerald-50 text-emerald-600', HEADING: 'bg-amber-50 text-amber-600',
-  LINK: 'bg-indigo-50 text-indigo-600',
+  LINK: 'bg-indigo-50 text-indigo-600', QUESTION: 'bg-teal-50 text-teal-600',
+  QUIZ: 'bg-orange-50 text-orange-600', TEST: 'bg-blue-50 text-blue-600',
+  ASSIGNMENT: 'bg-amber-50 text-amber-600',
 };
 
 export default function CourseStructureBuilder() {
@@ -247,7 +250,16 @@ export default function CourseStructureBuilder() {
             </label>
           </div>
           <button 
-            onClick={() => toast.success('Course successfully published!', { icon: '🎉' })}
+            onClick={async () => {
+              if (!courseId) return;
+              try {
+                await updateCourse(courseId, { status: 'PUBLISHED' });
+                toast.success('Course successfully published!', { icon: '🎉' });
+                window.location.reload();
+              } catch {
+                toast.error('Failed to publish course');
+              }
+            }}
             className="flex items-center gap-2 px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-semibold transition-colors"
           >
             <Share className="w-4 h-4" /> Publish Course

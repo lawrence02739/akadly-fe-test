@@ -10,6 +10,15 @@ export interface AdminProfile {
   roleIds: string[];
 }
 
+export interface AdminAcademyAdmin {
+  userId: string;
+  name: string;
+  email: string;
+  roleIds: string[];
+  status: "active" | "invited" | "suspended" | "disabled";
+  joinedAt: string;
+}
+
 export interface AdminTenant {
   id: string;
   name: string;
@@ -17,12 +26,15 @@ export interface AdminTenant {
   status: "active" | "suspended" | "archived";
   plan: string;
   planId: string | null;
+  /** Optional until tenant subscription details are added to the admin API. */
+  subscription?: AdminSubscription | null;
   billingDate: string | null;
   dueDate: string | null;
   paymentStatus: "due" | "paid" | "unpaid";
   paymentProofs: PaymentProof[];
   organizationCompliance: {
-    organizationType: {
+    organizationTypeCode?: string;
+    organizationType?: {
       code: string;
       name: string;
       version: number;
@@ -46,9 +58,73 @@ export interface AdminTenant {
   ownerInvitationStatus: "pending" | "accepted" | "revoked";
   owner: { name: string; email: string };
   ownerUserId: string | null;
+  members: Array<{
+    userId: string;
+    type: "owner" | "user";
+    status: "active" | "pending" | "invited" | "suspended" | "disabled";
+    joinedAt: string;
+  }>;
+  usage?: {
+    members: number;
+    courses: number;
+    students: number | null;
+    contentBytes: number | null;
+  };
+  teamMembers?: Array<{
+    userId: string;
+    name: string;
+    email: string;
+    roleIds: string[];
+    status: "active" | "invited" | "suspended" | "disabled";
+    joinedAt: string;
+  }>;
   settings: Record<string, unknown>;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AdminTenantConfiguration {
+  tenant: { id: string; name: string; slug: string; status: string; ownerName: string };
+  plan: { id: string; name: string; code: string; status: string; interval: "monthly" | "yearly"; price: number; currency: "INR" | "USD" } | null;
+  revision: number;
+  publishedAt: string | null;
+  publishedBy: string | null;
+  history: Array<{ revision: number; actorId: string; reason: string; changedAt: string; before: TenantConfigurationValues; after: TenantConfigurationValues }>;
+  values: TenantConfigurationValues;
+  allowedModules: string[];
+  effectiveModules: string[];
+  items: Array<{
+    key: string;
+    label: string;
+    group: "Plan limits" | "Plan modules" | "Workspace" | "Localization" | "Notifications" | "Security";
+    value: number | string | boolean | null;
+    planValue?: number | string | boolean | null;
+    source: "subscription_plan" | "tenant_record" | "workspace_override" | "platform_default";
+    usage?: number | null;
+  }>;
+  available: { overrides: boolean; auditHistory: boolean; studentUsage: boolean; contentUsage: boolean };
+}
+export interface TenantConfigurationValues {
+  disabledModules: string[];
+  language: string;
+  timezone: string;
+  dailyDigestEnabled: boolean;
+  digestHour: number;
+  loginAlertsEnabled: boolean;
+  sessionTimeoutMinutes: number;
+}
+export interface TenantConfigurationPreview {
+  expectedRevision: number;
+  current: TenantConfigurationValues;
+  proposed: TenantConfigurationValues;
+  effectiveModules: string[];
+  changes: Array<{ key: keyof TenantConfigurationValues; before: unknown; after: unknown }>;
+  publishable: boolean;
+}
+export interface AdminTenantConfigurationOption {
+  id: string;
+  name: string;
+  ownerName: string;
 }
 
 export type TenantDocumentConfig = {
@@ -71,6 +147,7 @@ interface Tokens {
 interface Envelope<T> {
   data: T;
   message: string;
+  pagination?: Pagination;
   meta?: { pagination?: Pagination };
 }
 export interface Pagination {
@@ -300,6 +377,7 @@ export interface AdminSubscription {
   studentLimit: number | null;
   contentLimit: number | null;
   courseLimit: number | null;
+  aiTokenLimit: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -389,7 +467,7 @@ const pageResult = <T>(
   params: { page: number; pageSize: number },
 ) => ({
   items: data.data.map(withId),
-  pagination: data.meta?.pagination ?? {
+  pagination: data.pagination ?? data.meta?.pagination ?? {
     page: params.page,
     pageSize: params.pageSize,
     total: data.data.length,
@@ -463,6 +541,22 @@ client.interceptors.response.use(undefined, async (error) => {
 });
 
 export const adminApi = {
+  async fetchAddons() {
+    const { data } = await client.get<any>("/addons");
+    return data;
+  },
+  async createAddon(payload: any) {
+    const { data } = await client.post<any>("/addons", payload);
+    return data;
+  },
+  async updateAddon(id: string, payload: any) {
+    const { data } = await client.patch<any>(`/addons/${id}`, payload);
+    return data;
+  },
+  async deleteAddon(id: string) {
+    const { data } = await client.delete<any>(`/addons/${id}`);
+    return data;
+  },
   async featureRequests(params: Record<string, string | undefined> = {}) {
     const { data } = await client.get<Envelope<AdminFeatureRequest[]>>("/feature-requests", { params });
     return data.data;
@@ -535,7 +629,7 @@ export const adminApi = {
     });
     return {
       items: data.data,
-      pagination: data.meta?.pagination ?? {
+      pagination: data.pagination ?? data.meta?.pagination ?? {
         page: params.page,
         pageSize: params.pageSize,
         total: data.data.length,
@@ -549,6 +643,37 @@ export const adminApi = {
     const { data } = await client.get<Envelope<AdminTenant>>(
       `/tenants/${encodeURIComponent(id)}`,
     );
+    return data.data;
+  },
+  async tenantConfiguration(id: string) {
+    const { data } = await client.get<Envelope<AdminTenantConfiguration>>(
+      `/tenants/${encodeURIComponent(id)}/configuration`,
+    );
+    return data.data;
+  },
+  async previewTenantConfiguration(id: string, patch: Partial<TenantConfigurationValues>) {
+    const { data } = await client.post<Envelope<TenantConfigurationPreview>>(
+      `/tenants/${encodeURIComponent(id)}/configuration/preview`,
+      patch,
+    );
+    return data.data;
+  },
+  async publishTenantConfiguration(id: string, body: Partial<TenantConfigurationValues> & { expectedRevision: number; reason: string }) {
+    const { data } = await client.post<Envelope<AdminTenantConfiguration>>(
+      `/tenants/${encodeURIComponent(id)}/configuration/publish`,
+      body,
+    );
+    return data.data;
+  },
+  async tenantConfigurationOptions(params: Pick<TenantQuery, "page" | "pageSize" | "search">) {
+    const { data } = await client.get<Envelope<AdminTenantConfigurationOption[]>>(
+      "/tenants/configuration-options",
+      { params },
+    );
+    return pageResult(data, params);
+  },
+  async academyAdmins(id: string) {
+    const { data } = await client.get<Envelope<{ items: AdminAcademyAdmin[]; total: number }>>(`/tenants/${encodeURIComponent(id)}/academy-admins`);
     return data.data;
   },
   async tenantDocumentConfig() {
@@ -632,7 +757,7 @@ export const adminApi = {
     );
     return {
       items: data.data,
-      pagination: data.meta?.pagination ?? {
+      pagination: data.pagination ?? data.meta?.pagination ?? {
         page: params.page,
         pageSize: params.pageSize,
         total: data.data.length,
