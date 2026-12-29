@@ -7,7 +7,7 @@ export interface TenantInfo {
   slug: string;
 }
 
-export type PortalKind = 'admin' | 'root' | 'tenant';
+export type PortalKind = 'root' | 'tenant';
 
 export interface PortalState {
   status: 'loading' | 'ready' | 'notfound' | 'unavailable' | 'error';

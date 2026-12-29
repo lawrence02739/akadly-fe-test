@@ -6,7 +6,6 @@ import AuthLayout from '../../../shared/layouts/AuthLayout';
 import api from '../../../shared/api/axios';
 import { useDispatch } from 'react-redux';
 import { setAuth } from '../../../store/authSlice';
-import { usePortal } from '../../../shared/portal/PortalProvider';
 
 const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
   NO_WORKSPACE: 'No academy workspace is associated with this Google account. Please contact your administrator.',
@@ -17,7 +16,6 @@ const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
 export default function Login() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const portal = usePortal();
   const [searchParams] = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -84,9 +82,7 @@ export default function Login() {
           </div>
         )}
 
-        {portal.kind !== 'tenant' && import.meta.env.DEV && (
-          <>
-            {/* Google Auth Button */}
+        {/* Google Auth Button */}
             <button
               type="button"
               onClick={() => { window.location.href = `${API_BASE_URL}/auth/google`; }}
@@ -107,8 +103,6 @@ export default function Login() {
               <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">or</span>
               <div className="flex-1 h-px bg-slate-200"></div>
             </div>
-          </>
-        )}
           <span className="text-sm font-medium text-slate-400 uppercase tracking-wider">Or</span>
           <div className="flex-1 h-px bg-slate-200"></div>
         </div>
@@ -186,12 +180,6 @@ export default function Login() {
           Don't have an account?{' '}
           <Link to="/signup" className="font-semibold text-blue-600 hover:text-blue-700 transition-colors">
             Sign up
-          </Link>
-        </p>
-        <p className="mt-6 text-center text-sm text-slate-500">
-          Student?{' '}
-          <Link to="/student/login" className="font-semibold text-primary-600 hover:underline">
-            Sign in here
           </Link>
         </p>
     </AuthLayout>

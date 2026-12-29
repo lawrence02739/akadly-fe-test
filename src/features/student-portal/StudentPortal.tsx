@@ -166,12 +166,17 @@ export function StudentLoginPage() {
             </button>
           </form>
 
-          <p className="mt-5 text-center text-sm text-slate-500">
-            Partner or staff?{" "}
-            <Link to="/login" className="font-semibold text-primary-600 hover:underline">
-              Sign in here
-            </Link>
-          </p>
+          {import.meta.env.VITE_PARTNER_LOGIN_URL && (
+            <p className="mt-5 text-center text-sm text-slate-500">
+              Partner or staff?{" "}
+              <a
+                href={import.meta.env.VITE_PARTNER_LOGIN_URL}
+                className="font-semibold text-primary-600 hover:underline"
+              >
+                Sign in here
+              </a>
+            </p>
+          )}
         </div>
 
         <p className="text-center text-white/40 text-xs mt-6">
