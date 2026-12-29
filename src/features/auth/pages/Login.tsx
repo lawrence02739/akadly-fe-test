@@ -6,6 +6,7 @@ import AuthLayout from '../../../shared/layouts/AuthLayout';
 import api from '../../../shared/api/axios';
 import { useDispatch } from 'react-redux';
 import { setAuth } from '../../../store/authSlice';
+import { usePortal } from '../../../shared/portal/PortalProvider';
 
 const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
   NO_WORKSPACE: 'No academy workspace is associated with this Google account. Please contact your administrator.',
@@ -16,6 +17,7 @@ const GOOGLE_ERROR_MESSAGES: Record<string, string> = {
 export default function Login() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const portal = usePortal();
   const [searchParams] = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -77,29 +79,36 @@ export default function Login() {
           <div className="mb-6 p-4 text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start gap-3 animate-in fade-in">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
             <div className="flex-1 font-medium">
-              🎉 Your academy onboarding is complete! Sign in with your password to access your partner dashboard.
+              ðŸŽ‰ Your academy onboarding is complete! Sign in with your password to access your partner dashboard.
             </div>
           </div>
         )}
 
-        {/* Google Auth Button */}
-        <button
-          type="button"
-          onClick={() => { window.location.href = `${API_BASE_URL}/auth/google`; }}
-          className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold transition-colors"
-        >
-          <svg className="w-5 h-5" viewBox="0 0 24 24">
-            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-          </svg>
-          Continue with Google
-        </button>
+        {portal.kind !== 'tenant' && import.meta.env.DEV && (
+          <>
+            {/* Google Auth Button */}
+            <button
+              type="button"
+              onClick={() => { window.location.href = `${API_BASE_URL}/auth/google`; }}
+              className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-slate-200 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold transition-colors"
+            >
+              <svg className="w-5 h-5" viewBox="0 0 24 24">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+              </svg>
+              Continue with Google
+            </button>
 
-        {/* Divider */}
-        <div className="flex items-center gap-4 my-8">
-          <div className="flex-1 h-px bg-slate-200"></div>
+            {/* Divider */}
+            <div className="flex items-center gap-4 my-8">
+              <div className="flex-1 h-px bg-slate-200"></div>
+              <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">or</span>
+              <div className="flex-1 h-px bg-slate-200"></div>
+            </div>
+          </>
+        )}
           <span className="text-sm font-medium text-slate-400 uppercase tracking-wider">Or</span>
           <div className="flex-1 h-px bg-slate-200"></div>
         </div>
@@ -132,7 +141,7 @@ export default function Login() {
                 type={showPassword ? 'text' : 'password'}
                 name="password"
                 className="w-full pl-4 pr-12 py-3 border border-slate-200 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0C5A69]/20 focus:border-[#0C5A69] transition-all"
-                placeholder="••••••••"
+                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                 required
               />
               <button
@@ -169,7 +178,7 @@ export default function Login() {
             disabled={isLoading}
             className="w-full bg-[#0C5A69] hover:bg-[#084855] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold py-3.5 rounded-xl mt-6 transition-all shadow-[0_4px_14px_0_rgba(12,90,105,0.2)] hover:shadow-[0_6px_20px_rgba(12,90,105,0.23)] hover:-translate-y-0.5 active:translate-y-0"
           >
-            {isLoading ? 'Signing In…' : 'Sign In'}
+            {isLoading ? 'Signing Inâ€¦' : 'Sign In'}
           </button>
         </form>
 
@@ -179,7 +188,12 @@ export default function Login() {
             Sign up
           </Link>
         </p>
-      </div>
+        <p className="mt-6 text-center text-sm text-slate-500">
+          Student?{' '}
+          <Link to="/student/login" className="font-semibold text-primary-600 hover:underline">
+            Sign in here
+          </Link>
+        </p>
     </AuthLayout>
   );
 }

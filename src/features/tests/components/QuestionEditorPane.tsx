@@ -21,16 +21,22 @@ interface QuestionEditorPaneProps {
   isSaving?: boolean;
 }
 
-export const QuestionEditorPane: React.FC<QuestionEditorPaneProps> = ({
+export const QuestionEditorPane: React.FC<QuestionEditorPaneProps> = (props) => {
+  if (!props.question) {
+    return null;
+  }
+  return <QuestionEditorPaneInner {...props} question={props.question} />;
+};
+
+const QuestionEditorPaneInner: React.FC<
+  Omit<QuestionEditorPaneProps, 'question'> & { question: TestQuestionRef }
+> = ({
   question,
   onUpdatePlacement,
   onSaveContent,
   onDeleteQuestion,
   isSaving = false,
 }) => {
-  if (!question) {
-    return null;
-  }
 
   // Placement state
   const [marks, setMarks] = useState<number>(question.marks || 1);

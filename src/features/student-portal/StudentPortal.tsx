@@ -6,10 +6,10 @@
  * student-login route), so it never conflicts with the tenant session.
  *
  * Routes:
- *   /student/login            — Login form
- *   /student/reset-password   — Set password from token link
- *   /student/dashboard        — Protected dashboard (requires student session)
- *   /student                  → redirects to /student/login
+ *   /student/login            â€” Login form
+ *   /student/reset-password   â€” Set password from token link
+ *   /student/dashboard        â€” Protected dashboard (requires student session)
+ *   /student                  â†’ redirects to /student/login
  */
 
 import React, { useEffect, useState } from "react";
@@ -17,6 +17,8 @@ import { Routes, Route, Navigate, useNavigate, Link, useLocation } from "react-r
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { GraduationCap, BookOpen, LogOut, Eye, EyeOff, Loader2, Package, AlertCircle, Video } from "lucide-react";
 import toast from "react-hot-toast";
+import { usePortal } from "../../shared/portal/PortalProvider";
+import { PortalNotFound } from "../../shared/portal/PortalScreens";
 import { studentApi } from "./api/student-api.client";
 import {
   StudentAuthProvider,
@@ -49,9 +51,10 @@ const studentQueryClient = new QueryClient();
 
 export { useStudentAuth };
 
-// ── Login Page ────────────────────────────────────────────────────────────────
+// â”€â”€ Login Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export function StudentLoginPage() {
+  const portal = usePortal();
   const { login, student } = useStudentAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -88,7 +91,11 @@ export function StudentLoginPage() {
           <div className="w-16 h-16 bg-white/10 backdrop-blur-sm rounded-2xl flex items-center justify-center mx-auto mb-4 ring-1 ring-white/20">
             <GraduationCap className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-white">Student Portal</h1>
+          <h1 className="text-2xl font-bold text-white">
+            {portal.kind === "tenant" && portal.tenant?.name
+              ? `Sign in to ${portal.tenant.name}`
+              : "Student Portal"}
+          </h1>
           <p className="text-white/60 text-sm mt-1">Sign in to access your learning space</p>
         </div>
 
@@ -130,7 +137,7 @@ export function StudentLoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   className="w-full px-4 py-3 pr-12 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
-                  placeholder="••••••••"
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                 />
                 <button
                   type="button"
@@ -158,17 +165,24 @@ export function StudentLoginPage() {
               {loading ? "Signing in..." : "Sign in to Portal"}
             </button>
           </form>
+
+          <p className="mt-5 text-center text-sm text-slate-500">
+            Partner or staff?{" "}
+            <Link to="/login" className="font-semibold text-primary-600 hover:underline">
+              Sign in here
+            </Link>
+          </p>
         </div>
 
         <p className="text-center text-white/40 text-xs mt-6">
-          Powered by Akadly · Student portal for enrolled members only
+          Powered by Akadly Â· Student portal for enrolled members only
         </p>
       </div>
     </div>
   );
 }
 
-// ── Reset Password Page ───────────────────────────────────────────────────────
+// â”€â”€ Reset Password Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export function StudentResetPasswordPage() {
   const location = useLocation();
@@ -226,9 +240,9 @@ export function StudentResetPasswordPage() {
         <div className="bg-white rounded-2xl shadow-2xl p-8">
           {success ? (
             <div className="text-center py-4">
-              <div className="text-4xl mb-3">🎉</div>
+              <div className="text-4xl mb-3">ðŸŽ‰</div>
               <p className="text-emerald-600 font-semibold">Password set successfully!</p>
-              <p className="text-slate-500 text-sm mt-1">Redirecting you to login…</p>
+              <p className="text-slate-500 text-sm mt-1">Redirecting you to loginâ€¦</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
@@ -266,7 +280,7 @@ export function StudentResetPasswordPage() {
                 className="w-full py-3 bg-[#0C5A69] hover:bg-primary-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {loading && <Loader2 className="w-5 h-5 animate-spin" />}
-                {loading ? "Setting password…" : "Set Password & Log In"}
+                {loading ? "Setting passwordâ€¦" : "Set Password & Log In"}
               </button>
             </form>
           )}
@@ -276,7 +290,7 @@ export function StudentResetPasswordPage() {
   );
 }
 
-// ── Sidebar Nav Item ──────────────────────────────────────────────────────────
+// â”€â”€ Sidebar Nav Item â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function SidebarLink({
   to,
@@ -315,7 +329,7 @@ function SidebarLink({
   );
 }
 
-// ── Student Dashboard ─────────────────────────────────────────────────────────
+// â”€â”€ Student Dashboard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function StudentDashboard({ children }: { children?: React.ReactNode }) {
   const { student, logout } = useStudentAuth();
@@ -389,7 +403,7 @@ function StudentDashboard({ children }: { children?: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* ── Top Bar ── */}
+      {/* â”€â”€ Top Bar â”€â”€ */}
       <header className="bg-[#0C5A69] px-4 md:px-6 h-14 flex items-center justify-between shadow-md z-30 sticky top-0">
         <div className="flex items-center gap-3">
           {/* Mobile hamburger */}
@@ -428,7 +442,7 @@ function StudentDashboard({ children }: { children?: React.ReactNode }) {
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        {/* ── Sidebar ── */}
+        {/* â”€â”€ Sidebar â”€â”€ */}
         <>
           {/* Overlay for mobile */}
           {sidebarOpen && (
@@ -486,7 +500,7 @@ function StudentDashboard({ children }: { children?: React.ReactNode }) {
           </aside>
         </>
 
-        {/* ── Main Content ── */}
+        {/* â”€â”€ Main Content â”€â”€ */}
         <main className="flex-1 overflow-y-auto">
           <div className="max-w-4xl mx-auto px-4 md:px-8 py-8 space-y-6">
             {children ?? (
@@ -499,7 +513,7 @@ function StudentDashboard({ children }: { children?: React.ReactNode }) {
                     </div>
                     <div>
                       <h1 className="text-2xl font-bold text-slate-900">
-                        Welcome, {profile?.fullName ?? student?.name ?? "Student"}! 👋
+                        Welcome, {profile?.fullName ?? student?.name ?? "Student"}! ðŸ‘‹
                       </h1>
                       <p className="text-slate-500 text-sm">{student?.email}</p>
                       {(profile?.studentCode ?? student?.studentCode) && (
@@ -569,15 +583,15 @@ function StudentDashboard({ children }: { children?: React.ReactNode }) {
                           className="px-4 py-2 bg-[#0C5A69] text-white text-sm font-medium rounded-lg hover:bg-[#084855] disabled:opacity-50 transition-colors flex items-center gap-2"
                         >
                           {checkoutLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-                          Pay Due Amount (₹{profile.payment.dueAmount.toLocaleString()})
+                          Pay Due Amount (â‚¹{profile.payment.dueAmount.toLocaleString()})
                         </button>
                       )}
                     </div>
                     <div className="grid grid-cols-3 gap-4 mb-6">
                       {[
-                        { label: "Total Fee", value: `₹${profile.payment.totalAmount?.toLocaleString()}` },
-                        { label: "Paid", value: `₹${profile.payment.paidAmount?.toLocaleString()}`, color: "text-emerald-600" },
-                        { label: "Due", value: `₹${profile.payment.dueAmount?.toLocaleString()}`, color: "text-red-500" },
+                        { label: "Total Fee", value: `â‚¹${profile.payment.totalAmount?.toLocaleString()}` },
+                        { label: "Paid", value: `â‚¹${profile.payment.paidAmount?.toLocaleString()}`, color: "text-emerald-600" },
+                        { label: "Due", value: `â‚¹${profile.payment.dueAmount?.toLocaleString()}`, color: "text-red-500" },
                       ].map(({ label, value, color = "text-slate-900" }) => (
                         <div key={label} className="text-center">
                           <p className={`text-xl font-bold ${color}`}>{value}</p>
@@ -599,9 +613,9 @@ function StudentDashboard({ children }: { children?: React.ReactNode }) {
                               </p>
                             </div>
                             <div className="text-right">
-                              <p className="font-semibold text-slate-900">₹{inst.amount.toLocaleString()}</p>
+                              <p className="font-semibold text-slate-900">â‚¹{inst.amount.toLocaleString()}</p>
                               <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${inst.status === "PAID" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
-                                {inst.status === "PAID" ? "✓ Paid" : "Pending"}
+                                {inst.status === "PAID" ? "âœ“ Paid" : "Pending"}
                               </span>
                             </div>
                           </div>
@@ -630,9 +644,16 @@ function StudentDashboard({ children }: { children?: React.ReactNode }) {
   );
 }
 
-// ── Root Export ───────────────────────────────────────────────────────────────
+// â”€â”€ Root Export â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export default function StudentPortal() {
+  const portal = usePortal();
+  const allowed =
+    portal.kind === "tenant" || (import.meta.env.DEV && portal.kind === "root");
+  if (!allowed) {
+    return <PortalNotFound />;
+  }
+
   return (
     <QueryClientProvider client={studentQueryClient}>
       <StudentAuthProvider>

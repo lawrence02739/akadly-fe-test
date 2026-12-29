@@ -1,4 +1,4 @@
-import {
+﻿import {
   BrowserRouter as Router,
   Routes,
   Route,
@@ -101,7 +101,7 @@ function PortalRoutes() {
 
   return (
     <Routes>
-      {/* â”€â”€ ADMIN PORTAL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* Ã¢â€â‚¬Ã¢â€â‚¬ ADMIN PORTAL Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ */}
       {isAdmin && (
         <>
           <Route
@@ -156,7 +156,7 @@ function PortalRoutes() {
         </>
       )}
 
-      {/* â”€â”€ TENANT PORTAL (partner + student) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* Ã¢â€â‚¬Ã¢â€â‚¬ TENANT PORTAL (partner + student) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ */}
       {isTenant && (
         <>
           {/* Public tenant routes */}
@@ -429,8 +429,8 @@ function PortalRoutes() {
                 </AccessRoute>
               }
             />
-            <Route index element={<Navigate to="home" replace />} />
-            <Route path="*" element={<Navigate to="home" replace />} />
+            <Route index element={<Navigate to="/partner/home" replace />} />
+            <Route path="*" element={<Navigate to="/partner/home" replace />} />
           </Route>
 
           {/* Student portal */}
@@ -442,7 +442,7 @@ function PortalRoutes() {
         </>
       )}
 
-      {/* â”€â”€ ROOT PORTAL (same as tenant â€” dev / main-site entry) â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* Ã¢â€â‚¬Ã¢â€â‚¬ ROOT PORTAL (same as tenant Ã¢â‚¬â€ dev / main-site entry) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ */}
       {isRoot && (
         <>
           <Route path="/signup" element={<Signup />} />
@@ -498,7 +498,7 @@ function PortalRoutes() {
           </Route>
           {/* Partner dashboard */}
           <Route path="/partner" element={<DashboardLayout />}>
-            <Route index element={<Navigate to="home" replace />} />
+            <Route index element={<Navigate to="/partner/home" replace />} />
             <Route path="home" element={<AccessRoute anyOf={["dashboard:read"]}><WorkspacePage title="Home" description="Your workspace overview and recent activity." icon={Home} /></AccessRoute>} />
             <Route path="courses" element={<AccessRoute anyOf={["course:read", "course:manage"]}><CoursesDashboard /></AccessRoute>} />
             <Route path="courses/create" element={<AccessRoute anyOf={["course:manage"]}><CourseEditor /></AccessRoute>} />
@@ -538,7 +538,7 @@ function PortalRoutes() {
             <Route path="search" element={<AccessRoute anyOf={["search:use"]}><WorkspacePage title="Search" description="Search across your workspace, courses, and users." icon={Search} /></AccessRoute>} />
             <Route path="ai-assistant" element={<AccessRoute anyOf={["ai:use", "ai:manage"]}><WorkspacePage title="AI Assistant" description="Create and refine learning content with AI." icon={Sparkles} /></AccessRoute>} />
             <Route path="settings" element={<AccessRoute anyOf={["settings:read", "settings:manage"]}><WorkspacePage title="Settings" description="Configure your workspace and account preferences." icon={Settings} /></AccessRoute>} />
-            <Route path="*" element={<Navigate to="home" replace />} />
+            <Route path="*" element={<Navigate to="/partner/home" replace />} />
           </Route>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
