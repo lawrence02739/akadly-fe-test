@@ -8,6 +8,26 @@ import { Toaster } from "react-hot-toast";
 import Login from "./features/auth/pages/Login";
 import DashboardLayout from "./shared/layouts/DashboardLayout";
 import CoursesDashboard from "./features/courses/pages/CoursesDashboard";
+import BatchesDashboard from "./features/batches/pages/BatchesDashboard";
+import LiveClassActivities from "./features/live-classes/pages/LiveClassActivities";
+import CreateLiveClass from "./features/live-classes/pages/CreateLiveClass";
+import { PartnerLiveRoomPage } from "./features/live-classes/pages/PartnerLiveRoomPage";
+import MediaLibraryPage from "./features/media-library/pages/MediaLibraryPage";
+import MediaAssetDetailsPage from "./features/media-library/pages/MediaAssetDetailsPage";
+import AssignmentsDashboard from "./features/assignments/pages/AssignmentsDashboard";
+import AssignmentEditor from "./features/assignments/pages/AssignmentEditor";
+import UsersPage from "./features/users/pages/UsersPage";
+import InstructorsPage from "./features/instructors/pages/InstructorsPage";
+import AddInstructorPage from "./features/instructors/pages/AddInstructorPage";
+import InstructorDetailsPage from "./features/instructors/pages/InstructorDetailsPage";
+import InvitationSentPage from "./features/instructors/pages/InvitationSentPage";
+import { AnnouncementsList } from "./features/announcements/pages/AnnouncementsList";
+import { AnnouncementForm } from "./features/announcements/pages/AnnouncementForm";
+import { AnnouncementView } from "./features/announcements/pages/AnnouncementView";
+import { QuestionInbox } from "./features/lesson-qa/pages/QuestionInbox";
+import { QuestionDetail } from "./features/lesson-qa/pages/QuestionDetail";
+import NotificationTemplatesPage from "./features/notification-templates/pages/NotificationTemplatesPage";
+import NotificationTemplateEditorPage from "./features/notification-templates/pages/NotificationTemplateEditorPage";
 import CourseEditor from "./features/courses/pages/CourseEditor";
 import CourseStructureBuilder from "./features/courses/pages/CourseStructureBuilder";
 import QuizStudioPage from "./features/quizzes/pages/QuizStudioPage";
@@ -325,6 +345,31 @@ function PortalRoutes() {
               }
             />
             <Route path="subscriptions" element={<PlansPage />} />
+            <Route path="batches" element={<BatchesDashboard />} />
+            <Route path="live-classes" element={<LiveClassActivities />} />
+            <Route path="live-classes/create" element={<CreateLiveClass />} />
+            <Route path="live-classes/:id/edit" element={<CreateLiveClass />} />
+            <Route path="live-classes/:id/room" element={<PartnerLiveRoomPage />} />
+            <Route path="media-library" element={<MediaLibraryPage />} />
+            <Route path="media-library/:id" element={<MediaAssetDetailsPage />} />
+            <Route path="assignments" element={<AssignmentsDashboard />} />
+            <Route path="assignments/create" element={<AssignmentEditor />} />
+            <Route path="assignments/:id/edit" element={<AssignmentEditor />} />
+            <Route path="users" element={<UsersPage />} />
+            <Route path="instructors" element={<InstructorsPage />} />
+            <Route path="instructors/new" element={<AddInstructorPage />} />
+            <Route path="instructors/:id" element={<InstructorDetailsPage />} />
+            <Route path="instructors/:id/edit" element={<AddInstructorPage />} />
+            <Route path="instructors/:id/invitation-sent" element={<InvitationSentPage />} />
+            <Route path="announcements" element={<AnnouncementsList />} />
+            <Route path="announcements/new" element={<AnnouncementForm />} />
+            <Route path="announcements/:id" element={<AnnouncementView />} />
+            <Route path="announcements/:id/edit" element={<AnnouncementForm />} />
+            <Route path="qa" element={<QuestionInbox />} />
+            <Route path="qa/:id" element={<QuestionDetail />} />
+            <Route path="notifications/templates" element={<NotificationTemplatesPage />} />
+            <Route path="notifications/templates/new" element={<NotificationTemplateEditorPage />} />
+            <Route path="notifications/templates/:id" element={<NotificationTemplateEditorPage />} />
             <Route path="payments" element={<PaymentsPage />} />
             <Route path="tickets" element={<TicketsListPage />} />
             <Route
@@ -519,6 +564,31 @@ function PortalRoutes() {
             <Route path="courier-partners/:id/edit" element={<AccessRoute anyOf={["courier:manage"]}><CourierPartnerFormPage /></AccessRoute>} />
             <Route path="returns-issues" element={<AccessRoute anyOf={["return:read", "return:manage"]}><ReturnsIssuesPage /></AccessRoute>} />
             <Route path="subscriptions" element={<PlansPage />} />
+            <Route path="batches" element={<BatchesDashboard />} />
+            <Route path="live-classes" element={<LiveClassActivities />} />
+            <Route path="live-classes/create" element={<CreateLiveClass />} />
+            <Route path="live-classes/:id/edit" element={<CreateLiveClass />} />
+            <Route path="live-classes/:id/room" element={<PartnerLiveRoomPage />} />
+            <Route path="media-library" element={<MediaLibraryPage />} />
+            <Route path="media-library/:id" element={<MediaAssetDetailsPage />} />
+            <Route path="assignments" element={<AssignmentsDashboard />} />
+            <Route path="assignments/create" element={<AssignmentEditor />} />
+            <Route path="assignments/:id/edit" element={<AssignmentEditor />} />
+            <Route path="users" element={<UsersPage />} />
+            <Route path="instructors" element={<InstructorsPage />} />
+            <Route path="instructors/new" element={<AddInstructorPage />} />
+            <Route path="instructors/:id" element={<InstructorDetailsPage />} />
+            <Route path="instructors/:id/edit" element={<AddInstructorPage />} />
+            <Route path="instructors/:id/invitation-sent" element={<InvitationSentPage />} />
+            <Route path="announcements" element={<AnnouncementsList />} />
+            <Route path="announcements/new" element={<AnnouncementForm />} />
+            <Route path="announcements/:id" element={<AnnouncementView />} />
+            <Route path="announcements/:id/edit" element={<AnnouncementForm />} />
+            <Route path="qa" element={<QuestionInbox />} />
+            <Route path="qa/:id" element={<QuestionDetail />} />
+            <Route path="notifications/templates" element={<NotificationTemplatesPage />} />
+            <Route path="notifications/templates/new" element={<NotificationTemplateEditorPage />} />
+            <Route path="notifications/templates/:id" element={<NotificationTemplateEditorPage />} />
             <Route path="payments" element={<PaymentsPage />} />
             <Route path="tickets" element={<TicketsListPage />} />
             <Route path="tickets/dashboard" element={<TenantTicketsDashboardPage />} />
